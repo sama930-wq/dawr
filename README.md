@@ -5,6 +5,8 @@ Dawr is a queue and service operations platform designed for multiple independen
 ## Preview pages
 - **Operations dashboard:** [index.html](./index.html)
 - **Customer booking portal:** [portal.html](./portal.html)
+- **Authentication UI:** [auth.html](./auth.html)
+- **Role-based operations workspace:** [workspace.html](./workspace.html) — switch between Platform Admin, Organization Admin, Branch Supervisor, and Employee views.
 
 Open either HTML file in a browser to review the static front-end prototype.
 
