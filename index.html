@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#14213D"><meta name="description" content="Dawr — منصة ذكية لإدارة الطوابير والخدمات متعددة المؤسسات">
+<title>Dawr | منصة إدارة الطوابير</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app-shell">
+<aside class="sidebar" id="sidebar">
+  <a class="brand" href="#" data-page="overview"><span class="brand-mark">د</span><span><b>Dawr</b><small>QUEUE MANAGEMENT</small></span></a>
+  <div class="org-switch"><span class="org-icon">✦</span><span><b data-i18n="demoOrg">جامعة الإسكندرية</b><small data-i18n="currentOrg">المؤسسة الحالية</small></span><span class="chevron">⌄</span></div>
+  <div class="nav-label" data-i18n="workspace">مساحة العمل</div>
+  <nav class="nav-list">
+    <button class="nav-item active" data-page="overview"><span>▦</span><span data-i18n="overview">نظرة عامة</span></button>
+    <button class="nav-item" data-page="live"><span>◉</span><span data-i18n="liveQueue">الطابور المباشر</span><i class="live-dot"></i></button>
+    <button class="nav-item" data-page="tickets"><span>▤</span><span data-i18n="tickets">التذاكر</span></button>
+    <button class="nav-item" data-page="booking"><span>＋</span><span data-i18n="newBooking">حجز جديد</span></button>
+    <div class="nav-label" data-i18n="management">الإدارة</div>
+    <button class="nav-item" data-page="branches"><span>⌖</span><span data-i18n="branches">الفروع</span></button>
+    <button class="nav-item" data-page="services"><span>◈</span><span data-i18n="services">الخدمات</span></button>
+    <button class="nav-item" data-page="employees"><span>♙</span><span data-i18n="employees">الموظفون</span></button>
+    <button class="nav-item" data-page="windows"><span>▣</span><span data-i18n="windows">الشبابيك</span></button>
+    <div class="nav-label" data-i18n="insights">التحليلات</div>
+    <button class="nav-item" data-page="analytics"><span>▥</span><span data-i18n="analytics">التقارير والإحصائيات</span></button>
+    <button class="nav-item" data-page="display"><span>▤</span><span data-i18n="display">شاشة العرض</span></button>
+  </nav>
+  <div class="sidebar-bottom"><div class="help-card"><span class="help-icon">؟</span><b data-i18n="needHelp">محتاج مساعدة؟</b><small data-i18n="helpText">راجع دليل استخدام Dawr</small><button data-page="help" data-i18n="openGuide">افتح الدليل ←</button></div>
+  <button class="profile"><span class="avatar">س</span><span><b data-i18n="profileName">سما سيد</b><small>Organization Admin</small></span><span class="more">•••</span></button></div>
+</aside>
+<main class="main-area">
+<header class="topbar"><button class="icon-btn mobile-menu" id="menuBtn" aria-label="Menu">☰</button><div class="breadcrumbs"><span data-i18n="workspace">مساحة العمل</span><b>/</b><strong id="crumb">نظرة عامة</strong></div><div class="top-actions"><span class="date-chip" id="today"></span><button class="icon-btn" id="languageBtn" title="Switch language">EN</button><button class="icon-btn notification" aria-label="Notifications">♧<i></i></button><span class="avatar small">س</span></div></header>
+<div class="page-content" id="pageContent"></div>
+<footer class="footer"><span>© 2026 Dawr Platform</span><span data-i18n="footerText">منصة واحدة، تنظيم أسهل، وانتظار أقل.</span><span class="demo-label">DEMO PREVIEW</span></footer>
+</main></div>
+<div class="toast" id="toast" role="status"></div>
+<script src="app.js"></script>
+</body></html>
