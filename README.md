@@ -40,6 +40,8 @@ This repository currently contains a front-end demonstration built with HTML, CS
 - [Atomic booking function draft](./database/booking-function-draft.sql)
 - [Atomic call-next function draft](./database/call-next-function-draft.sql)
 - [Database design notes](./database/README.md)
+- [Ticket lifecycle transaction functions](./database/ticket-lifecycle-functions-draft.sql)
+- [Ticket state machine](./docs/ticket-state-machine.md)
 - [Security and release acceptance checklist](./docs/acceptance-checklist.md)
 
 These are design artifacts for review. They are not deployed backend services or an applied database migration.
