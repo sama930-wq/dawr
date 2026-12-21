@@ -32,6 +32,15 @@ Open an HTML file in a browser to review the front-end prototype.
 ## Prototype limitations
 This repository currently contains a front-end demonstration built with HTML, CSS, and vanilla JavaScript. The sample records and actions are local demo data only. Authentication, persistent storage, real ticket issuance, enforced role permissions, multi-organization data isolation, and real-time WebSocket updates are not implemented.
 
+## Engineering design drafts
+- [Architecture and tenant boundaries](./docs/architecture.md)
+- [API contract draft](./docs/api-contract.md)
+- [Queue scheduling policy](./docs/queue-policy.md)
+- [PostgreSQL schema draft](./database/schema-draft.sql)
+- [Security and release acceptance checklist](./docs/acceptance-checklist.md)
+
+These are design artifacts for review. They are not deployed backend services or an applied database migration.
+
 ## Planned architecture (pending final technical approval)
 - Frontend: Next.js + TypeScript
 - Backend: Node.js + TypeScript
