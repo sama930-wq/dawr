@@ -1,33 +1,25 @@
 # Dawr — Multi-Organization Queue Platform
 
-Dawr is a queue and service operations platform designed for multiple independent organizations.
+Dawr is a queue and service operations platform for multiple independent organizations, branches, and service teams.
 
-## Preview pages
+## Front-end preview pages
 - **Operations dashboard:** [index.html](./index.html)
 - **Customer booking portal:** [portal.html](./portal.html)
-- **Authentication UI:** [auth.html](./auth.html)
-- **Role workspace:** [workspace.html](./workspace.html) — preview Platform Admin, Organization Admin, Branch Supervisor, and Employee screens.
-- **Authentication UI:** [auth.html](./auth.html)
-- **Role-based operations workspace:** [workspace.html](./workspace.html) — switch between Platform Admin, Organization Admin, Branch Supervisor, and Employee views.
+- **Authentication screens:** [auth.html](./auth.html)
+- **Role-based workspace:** [workspace.html](./workspace.html)
+- **Queue operations simulator:** [queue.html](./queue.html)
+- **Public calling/display screen:** [display.html](./display.html)
 
-Open either HTML file in a browser to review the static front-end prototype.
+Open an HTML file in a browser to review the front-end prototype.
 
-## Current UI scope
-- Operations dashboard with overview metrics and recent tickets.
-- Live queue view and ticket list.
-- Branch, service, employee, and service-window management screens.
-- Booking form preview and ticket display screen.
-- Customer landing page, organization selection, booking preview, and ticket tracking preview.
-- Arabic-first interface, RTL layout, responsive desktop/mobile layouts, and an English language toggle.
-
-## Product scope
-- Multiple organizations: universities, hospitals, libraries, and public-service institutions.
-- Organization and branch data isolation.
-- Customer ticket booking and live ticket tracking.
-- Employee counter console and public display screen.
-- Queue scheduling with priority and aging.
-- Supervisor and organization dashboards.
-- Platform administration and analytics.
+## Current interface scope
+- Organization overview, branches, services, employees, windows, and analytics.
+- Customer organization selection, booking preview, and ticket tracking preview.
+- Login and registration interface.
+- Role previews for Platform Admin, Organization Admin, Branch Supervisor, and Employee.
+- Queue simulation with priority, waiting-time aging, no-show, service completion, and service transfer examples.
+- Public display with current ticket, next tickets, and counter states.
+- Arabic-first RTL layout and responsive desktop/mobile styling.
 
 ## Design system
 - Navy: #14213D
@@ -35,18 +27,17 @@ Open either HTML file in a browser to review the static front-end prototype.
 - Background: #F4F6FA
 - Warning: #F4B544
 - Danger: #DC5555
-- Arabic typeface: Cairo
-- English typeface: Inter
+- Arabic: Cairo · English: Inter
 
-## Important prototype note
-This repository currently contains a front-end demonstration using HTML, CSS, and vanilla JavaScript. Sample data and actions are for interface review only. Authentication, database persistence, real ticket issuance, role enforcement, and WebSocket updates are not implemented yet.
+## Prototype limitations
+This repository currently contains a front-end demonstration built with HTML, CSS, and vanilla JavaScript. The sample records and actions are local demo data only. Authentication, persistent storage, real ticket issuance, enforced role permissions, multi-organization data isolation, and real-time WebSocket updates are not implemented.
 
-## Planned architecture (subject to final review)
+## Planned architecture (pending final technical approval)
 - Frontend: Next.js + TypeScript
 - Backend: Node.js + TypeScript
 - Database: PostgreSQL + Prisma
 - Real-time updates: WebSocket
 - C++ queue simulator for load and scheduling measurements
 
-## Security principles
-All organization, branch, and role permissions must be enforced by the backend. Hiding interface elements is not an authorization mechanism.
+## Security requirement
+Organization, branch, and role permissions must be validated on the backend. Hiding interface elements is not authorization.
