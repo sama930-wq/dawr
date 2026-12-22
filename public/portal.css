@@ -7,3 +7,8 @@
 body{animation:portalFade .7s ease both}
 .hero-copy,.hero-art,.metrics,.section,.booking-section,.track-section,footer{animation:portalFade .65s ease both}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+
+/* Keep the floating preview note beside its icon, as in the original layout. */
+.float-card{display:flex;flex-direction:row;align-items:center;justify-content:flex-start;width:max-content;max-width:calc(100% - 12px);white-space:nowrap;direction:rtl}
+.float-card>span{flex:0 0 27px}
+.float-card>div{text-align:right}
