@@ -21,7 +21,7 @@ footer{margin-top:60px;color:#a0a9b7;font:9px Inter,sans-serif}
 </style>
 </head>
 <body>
-<header><a class="brand" href="portal.html"><img class="workspace-logo" src="dawr-mark.svg" alt="Dawr logo"><b>Dawr</b></a><a class="back" href="portal.html">الرجوع لبوابة العميل ←</a></header>
+<header><a class="brand" href="portal.html"><img class="workspace-logo" src="dawr-mark.svg" alt="Dawr logo"><b>Dawr</b></a><div style="display:flex;align-items:center;gap:12px"><button id="workspaceLang" type="button" style="border:1px solid #e8edf3;background:#fff;color:#14213d;border-radius:10px;padding:9px 13px;font-weight:700;cursor:pointer">EN</button><a class="back" href="portal.html">الرجوع لبوابة العميل ←</a></div></header>
 <main>
 <span class="eyebrow">CHOOSE YOUR WORKSPACE</span>
 <h1>أهلاً بيك في مساحة عمل Dawr</h1>
@@ -35,5 +35,7 @@ footer{margin-top:60px;color:#a0a9b7;font:9px Inter,sans-serif}
 <div class="note">تنبيه: الواجهات الحالية Demo Preview. تسجيل الدخول الحقيقي، حفظ البيانات، إصدار التذاكر الفعلي، وتحديث الطوابير لحظيًا غير مفعّلين حتى تنفيذ وربط الـ Backend وقاعدة البيانات.</div>
 <footer>© 2026 Dawr Platform · Front-end preview</footer>
 </main>
-</body>
+<script>
+(()=>{let lang=localStorage.getItem("dawr-language")==="en"?"en":"ar";const dict={"الرجوع لبوابة العميل ←":"← Back to customer portal","أهلاً بيك في مساحة عمل Dawr":"Welcome to your Dawr workspace","اختار الواجهة اللي عايز تفتحها. دي مساحات معاينة للواجهات الحالية.":"Choose the workspace you want to open. These are previews of the current interfaces.","بوابة العميل":"Customer portal","استعراض المؤسسات، معاينة الحجز، ومتابعة نموذج التذكرة.":"Browse organizations, preview bookings, and track a sample ticket.","لوحة إدارة المؤسسة":"Organization dashboard","نظرة عامة، الطابور، التذاكر، الفروع، الخدمات، الموظفون، والشبابيك.":"Overview, queues, tickets, branches, services, employees, and counters.","تسجيل الدخول والحساب":"Sign in and account","معاينة واجهتي تسجيل الدخول وإنشاء الحساب.":"Preview the sign-in and registration screens.","شاشة العرض والتقارير":"Display and reports","افتح لوحة الإدارة ثم اختار شاشة العرض أو التقارير من القائمة.":"Open the dashboard and choose Display or Reports from the menu.","تنبيه: الواجهات الحالية Demo Preview. تسجيل الدخول الحقيقي، حفظ البيانات، إصدار التذاكر الفعلي، وتحديث الطوابير لحظيًا غير مفعّلين حتى تنفيذ وربط الـ Backend وقاعدة البيانات.":"Notice: These interfaces are demo previews. Real sign-in, data storage, ticket issuance, and live queue updates are not enabled until the backend and database are implemented."};const button=document.querySelector("#workspaceLang");function apply(){document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";button.textContent=lang==="ar"?"EN":"عربي";const walk=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;while(n=walk.nextNode()){const raw=n.nodeValue.trim();if(!raw)continue;if(lang==="en"&&dict[raw])n.nodeValue=n.nodeValue.replace(raw,dict[raw]);else if(lang==="ar"){const pair=Object.entries(dict).find(([,v])=>v===raw);if(pair)n.nodeValue=n.nodeValue.replace(raw,pair[0])}}}button.addEventListener("click",()=>{lang=lang==="ar"?"en":"ar";localStorage.setItem("dawr-language",lang);apply()});apply()})();
+</script></body>
 </html>
