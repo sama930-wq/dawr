@@ -196,7 +196,14 @@ returns boolean language sql stable security definer set search_path=public,auth
 as $$ select exists(select 1 from public.organization_members m where m.organization_id=target_org and m.user_id=auth.uid() and m.is_active) $$;
 create or replace function private.has_org_role(target_org uuid, allowed public.dawr_role[])
 returns boolean language sql stable security definer set search_path=public,auth
-as $$ select exists(select 1 from public.organization_members m where m.organization_id=target_org and m.user_id=auth.uid() and m.is_active and m.role=any(allowed)) $$;
+as $ select exists(select 1 from public.organization_members m where m.organization_id=target_org and m.user_id=auth.uid() and m.is_active and m.role=any(allowed)) $;
+
+-- RLS policies call these narrowly scoped helpers as the authenticated user.
+revoke all on function private.is_org_member(uuid) from public,anon;
+revoke all on function private.has_org_role(uuid,public.dawr_role[]) from public,anon;
+grant usage on schema private to authenticated;
+grant execute on function private.is_org_member(uuid) to authenticated;
+grant execute on function private.has_org_role(uuid,public.dawr_role[]) to authenticated;
 
 alter table public.profiles enable row level security;
 alter table public.organizations enable row level security;
@@ -254,6 +261,8 @@ begin
   if not found or not exists(select 1 from public.branch_services bs where bs.branch_id=p_branch_id and bs.service_id=p_service_id and bs.is_active) then raise exception 'service unavailable'; end if;
   select * into v_org from public.organizations where id=v_branch.organization_id and is_active;
   if not found then raise exception 'organization unavailable'; end if;
+  -- Serialize retries with the same key before checking/incrementing the sequence.
+  perform pg_advisory_xact_lock(hashtextextended(v_org.id::text || ':' || p_idempotency_key, 0));
   if exists(select 1 from public.tickets where organization_id=v_org.id and idempotency_key=p_idempotency_key) then
     select * into v_ticket from public.tickets where organization_id=v_org.id and idempotency_key=p_idempotency_key;
     return jsonb_build_object('id',v_ticket.id,'ticketNumber',v_ticket.ticket_number,'publicToken',v_ticket.public_token,'status',v_ticket.status,'createdAt',v_ticket.created_at);
@@ -274,7 +283,9 @@ begin
   return jsonb_build_object('id',v_ticket.id,'ticketNumber',v_ticket.ticket_number,'publicToken',v_ticket.public_token,'status',v_ticket.status,'createdAt',v_ticket.created_at);
 end $$;
 
-grant execute on function public.create_queue_ticket(uuid,uuid,text,text,text) to anon,authenticated;
+-- Only the server-side service-role client may create tickets through this privileged RPC.
+revoke all on function public.create_queue_ticket(uuid,uuid,text,text,text) from public,anon,authenticated;
+grant execute on function public.create_queue_ticket(uuid,uuid,text,text,text) to service_role;
 -- Append-only audit trail for database-level ticket mutations.
 create or replace function private.audit_ticket_mutation()
 returns trigger language plpgsql security definer set search_path=public,private
