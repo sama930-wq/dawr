@@ -3,7 +3,7 @@ name: Next.js validation
 on:
   push:
     branches:
-      - feat/dawr-ui-foundation
+      - feat/dawr-supabase-backend
   pull_request:
     branches:
       - main
