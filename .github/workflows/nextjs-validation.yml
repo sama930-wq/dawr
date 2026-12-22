@@ -9,26 +9,17 @@ on:
       - main
 
 jobs:
-  build:
+  validate:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
           node-version: 20
+          cache: npm
       - name: Install dependencies
         run: npm install
-      - name: Build Next.js app
+      - name: Lint
+        run: npm run lint
+      - name: Build
         run: npm run build
-      - name: Package frontend preview
-        if: success()
-        run: zip -r dawr-frontend-preview.zip . -x ".git/*" "node_modules/*" ".next/*" ".github/*"
-      - name: Upload frontend preview
-        if: success()
-        uses: actions/upload-artifact@v4
-        with:
-          name: dawr-frontend-preview
-          path: dawr-frontend-preview.zip
-          retention-days: 7
