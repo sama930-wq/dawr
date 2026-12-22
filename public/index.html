@@ -11,7 +11,7 @@
 <body>
 <div class="app-shell">
 <aside class="sidebar" id="sidebar">
-  <a class="brand" href="#" data-page="overview"><span class="brand-mark">د</span><span><b>Dawr</b><small>QUEUE MANAGEMENT</small></span></a>
+  <a class="brand" href="#" data-page="overview"><img class="brand-logo" src="dawr-mark.svg" alt="Dawr logo"><span><b>Dawr</b><small>QUEUE MANAGEMENT</small></span></a>
   <div class="org-switch"><span class="org-icon">✦</span><span><b data-i18n="demoOrg">جامعة الإسكندرية</b><small data-i18n="currentOrg">المؤسسة الحالية</small></span><span class="chevron">⌄</span></div>
   <div class="nav-label" data-i18n="workspace">مساحة العمل</div>
   <nav class="nav-list">
@@ -29,13 +29,13 @@
     <button class="nav-item" data-page="display"><span>▤</span><span data-i18n="display">شاشة العرض</span></button>
   </nav>
   <div class="sidebar-bottom"><div class="help-card"><span class="help-icon">؟</span><b data-i18n="needHelp">محتاج مساعدة؟</b><small data-i18n="helpText">راجع دليل استخدام Dawr</small><button data-page="help" data-i18n="openGuide">افتح الدليل ←</button></div>
-  <button class="profile"><span class="avatar">س</span><span><b data-i18n="profileName">سما سيد</b><small>Organization Admin</small></span><span class="more">•••</span></button></div>
+  <button class="profile"><span class="avatar">س</span><span><b data-i18n="profileName">سما سيد</b><small>Organization Admin</small></span><button class="more profile-menu-trigger" id="profileMenuBtn" type="button" aria-label="Open profile menu" aria-expanded="false">•••</button><div class="profile-menu" id="profileMenu" hidden><button type="button" data-profile-action="settings">⚙ <span data-i18n="settings">الإعدادات</span></button><button type="button" data-profile-action="appearance">◐ <span data-i18n="appearance">المظهر</span></button><button type="button" data-profile-action="logout">↪ <span data-i18n="logout">تسجيل الخروج</span></button></div></button></div>
 </aside>
 <main class="main-area">
 <header class="topbar"><button class="icon-btn mobile-menu" id="menuBtn" aria-label="Menu">☰</button><div class="breadcrumbs"><span data-i18n="workspace">مساحة العمل</span><b>/</b><strong id="crumb">نظرة عامة</strong></div><div class="top-actions"><span class="date-chip" id="today"></span><button class="icon-btn" id="languageBtn" title="Switch language">EN</button><a class="icon-btn" href="workspace.html" title="Role workspace" style="display:grid;place-items:center;text-decoration:none">⌂</a><button class="icon-btn notification" aria-label="Notifications">♧<i></i></button><span class="avatar small">س</span></div></header>
 <div class="page-content" id="pageContent"></div>
 <footer class="footer"><span>© 2026 Dawr Platform</span><span data-i18n="footerText">منصة واحدة، تنظيم أسهل، وانتظار أقل.</span><span class="demo-label">DEMO PREVIEW</span></footer>
 </main></div>
-<div class="toast" id="toast" role="status"></div>
+<div class="settings-backdrop" id="settingsBackdrop" hidden><section class="settings-dialog" role="dialog" aria-modal="true" aria-labelledby="settingsTitle"><button class="settings-close" id="settingsClose" type="button" aria-label="Close">×</button><span class="settings-kicker">DAWR PREFERENCES</span><h2 id="settingsTitle">الإعدادات</h2><p class="settings-description">خصص تجربة استخدامك للمنصة.</p><label class="settings-row"><span><b>الوضع الداكن</b><small>تغيير ألوان واجهة المنصة</small></span><input type="checkbox" id="darkModeToggle"></label><label class="settings-row"><span><b>حركة الواجهة</b><small>تفعيل الانتقالات والظهور التدريجي</small></span><input type="checkbox" id="motionToggle" checked></label><div class="settings-actions"><button class="btn primary" id="settingsDone" type="button">حفظ التفضيلات</button></div></section></div><div class="toast" id="toast" role="status"></div>
 <script src="app.js"></script>
 </body></html>
