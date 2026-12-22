@@ -1,57 +1,12 @@
 const $=s=>document.querySelector(s);
-let lang="ar";
+let lang=localStorage.getItem("dawr-language")==="en"?"en":"ar";
+const portalTranslations={"كيف يعمل؟":"How it works","المؤسسات":"Organizations","تابع تذكرتك":"Track your ticket","تسجيل الدخول":"Sign in","خدمة أذكى.. ووقت أوفر":"Smarter service. More time.","دورك بقى ":"Your turn, made ","أسهل.":"easier.","من غير طوابير.":"No more queues.","احجز دورك في خدمات المؤسسات المختلفة، تابع وقت انتظارك، واعرف إمتى ييجي دورك — من مكانك.":"Book services, track your waiting time, and know when your turn is coming — wherever you are.","احجز دورك الآن":"Book your turn","تجربة خدمة منظمة لكل الناس":"A smoother service experience for everyone","معاينة مباشرة":"Live preview","رقم التذكرة · مثال للمعاينة":"Ticket number · Preview example","اسم العميل":"Customer name","اسم العميل هيظهر هنا":"Customer name appears here","المؤسسة":"Organization","اختاري المؤسسة":"Choose an organization","الخدمة":"Service","اختاري الخدمة":"Choose a service","الفرع:":"Branch:","اختاري الفرع":"Choose a branch","دي معاينة، ولسه مفيش حجز فعلي ✦":"This is a preview. No booking has been made ✦","متابعة لحظية":"Live updates","اعرف دورك في أي وقت":"Know your turn at any time","حجز سهل":"Easy booking","من الموبايل أو المكان":"From your phone or on-site","مؤسسات متعددة":"Multiple organizations","خدمات في مكان واحد":"Services in one place","وقت أقل":"Less waiting","تنظيم أفضل للجميع":"Better organization for everyone","ببساطة.. 3 خطوات":"Simply… 3 steps","مشوار خدمتك بقى أوضح":"Your service journey is clearer","من أول اختيار الخدمة لحد ما ييجي دورك.":"From choosing a service until your turn arrives.","اختار المؤسسة":"Choose an organization","حدد المؤسسة والفرع الأقرب ليك.":"Choose your organization and nearest branch.","احجز تذكرتك":"Book your ticket","اختار الخدمة واستلم رقم دورك.":"Choose a service and receive your queue number.","تابع دورك":"Track your turn","تابع التقدم واعرف وقت حضورك.":"Follow progress and know when to arrive.","ابدأ من هنا":"Start here","هتروح أنهي مؤسسة؟":"Which organization are you visiting?","اختار المؤسسة عشان نعرضلك الفروع والخدمات المتاحة.":"Choose an organization to see available branches and services.","جامعة الإسكندرية":"Alexandria University","شؤون الطلاب · المصروفات · الإفادات":"Student affairs · Fees · Documents","مكتبة الإسكندرية":"Bibliotheca Alexandrina","العضويات · الاستعلامات · الخدمات":"Membership · Information · Services","مستشفى تجريبي":"Demo Hospital","العيادات · الاستقبال · المعامل":"Clinics · Reception · Labs","مؤسسة حكومية":"Government organization","خدمات المواطنين · الاستعلامات":"Citizen services · Information","حجز دور جديد":"New booking","خطوة واحدة تفصلك عن تنظيم وقتك.":"One step closer to managing your time.","اختار الفرع والخدمة، وهنجهزلك معاينة التذكرة.":"Choose a branch and service to preview your ticket.","بدون انتظار في طابور الحجز":"No waiting in booking lines","متابعة رقمك بسهولة":"Easily track your number","تفاصيل واضحة قبل ما تتحرك":"Clear details before you leave","بيانات الحجز":"Booking details","املأ البيانات المطلوبة":"Fill in the required details","المبنى الرئيسي":"Main Building","سموحة":"Smouha","الشاطبي":"Shatby","استخراج إفادة":"Document request","دفع المصروفات":"Fee payment","الاستعلامات":"Information desk","الاسم":"Name","اكتب اسمك":"Enter your name","اعرض معاينة التذكرة ←":"Preview ticket →","نسخة تجريبية: لن يتم إنشاء حجز حقيقي أو حفظ بيانات.":"Demo only: no real booking will be created and no data will be saved.","معاك رقم التذكرة؟":"Have a ticket number?","تابع دورك من هنا":"Track your turn here","اكتب رقم التذكرة لمشاهدة نموذج متابعة حالة الدور.":"Enter your ticket number to preview its status.","متابعة التذكرة":"Track ticket","قيد الانتظار":"Waiting","متبقي قبلك 5 أشخاص · وقت انتظار تقديري 14 دقيقة":"5 people ahead · Estimated wait: 14 minutes","بيانات توضيحية للمعاينة فقط":"Illustrative preview data only","منصة واحدة، تنظيم أسهل، وانتظار أقل.":"One platform. Easier organization. Less waiting.","بيانات المعاينة":"Preview details","تمام":"Done"};
+function applyPortalLanguage(){document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";document.body.classList.toggle("ltr",lang==="en");document.querySelector("#lang").textContent=lang==="ar"?"EN":"عربي";const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let node;while(node=walker.nextNode()){const raw=node.nodeValue.trim();if(!raw)continue;if(lang==="en"&&portalTranslations[raw])node.nodeValue=node.nodeValue.replace(raw,portalTranslations[raw]);else if(lang==="ar"){const pair=Object.entries(portalTranslations).find(([,v])=>v===raw);if(pair)node.nodeValue=node.nodeValue.replace(raw,pair[0]);}}document.querySelectorAll("input,textarea").forEach(el=>{if(el.dataset.arPlaceholder===undefined)el.dataset.arPlaceholder=el.placeholder;const en={"اكتب اسمك":"Enter your name","مثال: A-024":"Example: A-024"};el.placeholder=lang==="en"?(en[el.dataset.arPlaceholder]||el.dataset.arPlaceholder):el.dataset.arPlaceholder;});}
 const modal=$("#modal");
 function toast(s){const e=$("#toast");e.textContent=s;e.classList.add("show");setTimeout(()=>e.classList.remove("show"),2500)}
 function go(id){document.getElementById(id)?.scrollIntoView({behavior:"smooth"})}
 const previewFields=[["org","ticketOrg"],["branch","ticketBranch"],["service","ticketService"]];
-function updateTicketPreview(){
-  previewFields.forEach(([field,target])=>{
-    const source=$("#"+field),output=$("#"+target);
-    if(source&&output) output.textContent=source.value.trim()||"لم يتم الاختيار";
-  });
-  const customer=$("#customer"),name=$("#ticketCustomer");
-  if(customer&&name) name.textContent=customer.value.trim()||"اسم العميل هيظهر هنا";
-}
-previewFields.forEach(([field])=>{
-  const source=$("#"+field);
-  source?.addEventListener("input",updateTicketPreview);
-  source?.addEventListener("change",updateTicketPreview);
-});
-$("#customer")?.addEventListener("input",updateTicketPreview);
-updateTicketPreview();
-document.addEventListener("click",e=>{
-  const b=e.target.closest("[data-go]");
-  if(b) go(b.dataset.go);
-  const org=e.target.closest("[data-org]");
-  if(org){
-    $("#org").value=org.dataset.org;
-    updateTicketPreview();
-    go("booking");
-    toast("تم اختيار "+org.dataset.org+" — اختاري الفرع والخدمة");
-  }
-});
-$("#bookingForm").addEventListener("submit",e=>{
-  e.preventDefault();
-  updateTicketPreview();
-  $("#modalText").textContent="الاسم: "+$("#customer").value+" · المؤسسة: "+$("#org").value+" · الفرع: "+$("#branch").value+" · الخدمة: "+$("#service").value+". دي معاينة فقط؛ لم يتم إنشاء تذكرة أو حجز فعلي.";
-  modal.hidden=false;
-});
-$("#close").onclick=$("#modalDone").onclick=()=>modal.hidden=true;
-$("#trackForm").addEventListener("submit",e=>{
-  e.preventDefault();
-  $("#trackResult").hidden=false;
-  $("#trackResult").querySelector("strong").textContent=e.target.querySelector("input").value.toUpperCase();
-});
-$("#lang").addEventListener("click",()=>{
-  lang=lang==="ar"?"en":"ar";
-  document.documentElement.lang=lang;
-  document.documentElement.dir=lang==="ar"?"rtl":"ltr";
-  document.body.classList.toggle("ltr",lang==="en");
-  $("#lang").textContent=lang==="ar"?"EN":"عربي";
-  const ar={"كيف يعمل؟":"How it works","المؤسسات":"Organizations","تابع تذكرتك":"Track ticket","دورك بقى":"Your turn is","أسهل.":"simpler.","من غير طوابير.":"No more long queues.","احجز دورك الآن":"Book your turn","هتروح أنهي مؤسسة؟":"Choose your organization","حجز دور جديد":"New booking"};
-  document.querySelectorAll("nav a,.hero h1,.hero-actions button,.section-title h2,.booking-info h2").forEach(el=>{
-    if(!el.dataset.ar)el.dataset.ar=el.textContent;
-    el.textContent=lang==="en"?(ar[el.dataset.ar]||el.dataset.ar):el.dataset.ar;
-  });
-  toast(lang==="en"?"English preview enabled":"تم تفعيل المعاينة العربية");
-});
+function updateTicketPreview(){previewFields.forEach(([field,target])=>{const source=$("#"+field),output=$("#"+target);if(source&&output)output.textContent=source.value.trim()|| (lang==="en"?"Not selected":"لم يتم الاختيار")});const customer=$("#customer"),name=$("#ticketCustomer");if(customer&&name)name.textContent=customer.value.trim()||(lang==="en"?"Customer name appears here":"اسم العميل هيظهر هنا")}
+previewFields.forEach(([field])=>{const source=$("#"+field);source?.addEventListener("input",updateTicketPreview);source?.addEventListener("change",updateTicketPreview)});$("#customer")?.addEventListener("input",updateTicketPreview);updateTicketPreview();
+document.addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(b)go(b.dataset.go);const org=e.target.closest("[data-org]");if(org){$("#org").value=org.dataset.org;updateTicketPreview();go("booking");toast((lang==="en"?"Selected ":"تم اختيار ")+org.dataset.org)}});
+$("#bookingForm").addEventListener("submit",e=>{e.preventDefault();updateTicketPreview();$("#modalText").textContent=lang==="en"?"Name: "+$("#customer").value+" · Organization: "+$("#org").value+" · Branch: "+$("#branch").value+" · Service: "+$("#service").value+". Preview only; no real ticket or booking was created.":"الاسم: "+$("#customer").value+" · المؤسسة: "+$("#org").value+" · الفرع: "+$("#branch").value+" · الخدمة: "+$("#service").value+". دي معاينة فقط؛ لم يتم إنشاء تذكرة أو حجز فعلي.";modal.hidden=false});$("#close").onclick=$("#modalDone").onclick=()=>modal.hidden=true;$("#trackForm").addEventListener("submit",e=>{e.preventDefault();$("#trackResult").hidden=false;$("#trackResult").querySelector("strong").textContent=e.target.querySelector("input").value.toUpperCase()});$("#lang").addEventListener("click",()=>{lang=lang==="ar"?"en":"ar";localStorage.setItem("dawr-language",lang);applyPortalLanguage();updateTicketPreview();toast(lang==="en"?"English enabled":"تم تفعيل العربية")});applyPortalLanguage();
