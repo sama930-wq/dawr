@@ -15,6 +15,33 @@ do $$ begin
   create type public.counter_status as enum ('offline','available','busy','paused');
 exception when duplicate_object then null; end $$;
 
+create table if not exists private.booking_rate_limits (
+  bucket_key text primary key,
+  window_started_at timestamptz not null,
+  request_count integer not null check(request_count>=0)
+);
+revoke all on private.booking_rate_limits from public, anon, authenticated;
+
+create or replace function private.consume_booking_rate_limit(p_bucket text)
+returns boolean language plpgsql security definer set search_path=public,private
+as $
+declare
+  v_count integer;
+begin
+  insert into private.booking_rate_limits(bucket_key,window_started_at,request_count)
+  values(p_bucket,date_trunc('minute',now()),1)
+  on conflict(bucket_key) do update
+    set window_started_at=case
+          when private.booking_rate_limits.window_started_at < date_trunc('minute',now()) - interval '1 minute'
+          then date_trunc('minute',now()) else private.booking_rate_limits.window_started_at end,
+        request_count=case
+          when private.booking_rate_limits.window_started_at < date_trunc('minute',now()) - interval '1 minute'
+          then 1 else private.booking_rate_limits.request_count+1 end
+  returning request_count into v_count;
+  return v_count <= 8;
+end $;
+revoke all on function private.consume_booking_rate_limit(text) from public,anon,authenticated;
+
 create table if not exists public.organizations (
   id uuid primary key default gen_random_uuid(),
   name text not null,
@@ -204,7 +231,8 @@ create or replace function public.create_queue_ticket(
   p_branch_id uuid,
   p_service_id uuid,
   p_channel text default 'web',
-  p_idempotency_key text default null
+  p_idempotency_key text default null,
+  p_client_fingerprint text default 'unknown'
 ) returns jsonb
 language plpgsql security definer set search_path=public,private,auth
 as $$
@@ -217,6 +245,8 @@ declare
   v_ticket public.tickets%rowtype;
 begin
   if p_channel not in ('web','qr','kiosk','staff') then raise exception 'invalid booking channel'; end if;
+  if p_client_fingerprint is null or length(p_client_fingerprint)>128 then raise exception 'invalid client fingerprint'; end if;
+  if not private.consume_booking_rate_limit(encode(digest(p_client_fingerprint,'sha256'),'hex')) then raise exception 'booking rate limit exceeded' using errcode='P0001'; end if;
   if p_idempotency_key is null or length(p_idempotency_key)<12 or length(p_idempotency_key)>120 then raise exception 'valid idempotency key required'; end if;
   select * into v_branch from public.branches where id=p_branch_id and is_active;
   if not found then raise exception 'branch unavailable'; end if;
@@ -244,7 +274,7 @@ begin
   return jsonb_build_object('id',v_ticket.id,'ticketNumber',v_ticket.ticket_number,'publicToken',v_ticket.public_token,'status',v_ticket.status,'createdAt',v_ticket.created_at);
 end $$;
 
-grant execute on function public.create_queue_ticket(uuid,uuid,text,text) to anon,authenticated;
+grant execute on function public.create_queue_ticket(uuid,uuid,text,text,text) to anon,authenticated;
 -- Append-only audit trail for database-level ticket mutations.
 create or replace function private.audit_ticket_mutation()
 returns trigger language plpgsql security definer set search_path=public,private
