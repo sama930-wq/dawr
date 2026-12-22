@@ -299,11 +299,11 @@ create trigger tickets_audit_mutation after insert or update or delete on public
 for each row execute function private.audit_ticket_mutation();
 
 -- Realtime is optional until the project publication is initialized.
-do $ begin
+do $$ begin
   alter publication supabase_realtime add table public.tickets;
-exception when duplicate_object then null; when undefined_object then null; end $;
-do $ begin
+exception when duplicate_object then null; when undefined_object then null; end $$;
+do $$ begin
   alter publication supabase_realtime add table public.counters;
-exception when duplicate_object then null; when undefined_object then null; end $;
+exception when duplicate_object then null; when undefined_object then null; end $$;
 
 commit;
