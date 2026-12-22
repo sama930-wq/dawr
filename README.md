@@ -1,79 +1,38 @@
-# Dawr — Multi-Organization Queue Platform
+# Dawr — Queue & Service-Flow Platform
 
-Dawr is a multi-organization queue and service operations platform for independent organizations, branches, and service teams.
+## Development branch
+The Supabase backend foundation is on `feat/dawr-supabase-backend`. The UI foundation is on `feat/dawr-ui-foundation`. Neither branch is merged into `main` by this work.
 
 ## Run locally
-
-Requirements: Node.js 20.9 or newer and npm.
+Requirements: Node.js 20.9+ and npm.
 
 ```bash
 git clone https://github.com/sama930-wq/dawr.git
 cd dawr
-git switch feat/dawr-ui-foundation
+git switch feat/dawr-supabase-backend
 npm install
 npm run dev
 ```
 
-Open http://localhost:3000. The Next.js home route currently opens the customer booking portal. Other front-end prototype pages are available at:
+## Supabase configuration
+Create a Supabase project, then set these variables in a local `.env.local` copied from `.env.example`:
+- `NEXT_PUBLIC_SUPABASE_URL`
+- `SUPABASE_SERVICE_ROLE_KEY` — server-only secret; never expose it in browser code or commit it.
 
-- Customer booking portal: `/portal` or `/portal.html`
-- Operations dashboard: `/dashboard` or `/index.html`
-- Login and registration UI: `/login` or `/auth.html`
-- Workspace selector: `/workspace` or `/workspace.html`
+Review `supabase/migrations/202612220001_initial_queue_platform.sql` before applying it to your own Supabase project. This repository workflow has not applied or verified the migration against a live database.
 
-To check a production build locally:
+## Backend foundation
+- Tenant-aware tables for organizations, memberships, branches, services, counters, tickets, ticket events, audit logs, and outbox events.
+- RLS read policies for authenticated organization members.
+- Atomic daily ticket sequence allocation and idempotency-key serialization.
+- `POST /api/tickets` for server-side ticket creation.
+- `GET /api/tickets/[token]` for public ticket tracking.
+- Ticket mutation audit trigger and outbox event creation.
 
-```bash
-npm run build
-npm start
-```
+## Validation
+GitHub Actions runs dependency installation, ESLint, and a Next.js production build. A successful build does not validate Supabase connectivity, SQL migration execution, concurrency behavior, or end-to-end ticket flows.
 
-## Current interface scope
+## Remaining Task 03 work
+This branch is a backend starting point, not a completed delivery. Still required: Supabase Auth/session integration and server-enforced staff roles; seed organizations/branches/services and 100,000 historical tickets; complete staff counter actions; scheduler with FCFS, priority aging, transfer, no-show and fairness tests; true realtime subscriptions/live board; notification worker; analytics, CSV and prediction with MAPE evaluation; C++ scheduler/load simulator and measured results; Linux deployment/process recovery/health/logging/backup-restore; and unit, integration, concurrency and end-to-end tests.
 
-- Organization overview, branches, services, employees, windows, and analytics.
-- Customer organization selection, booking preview, and ticket tracking preview.
-- Login and registration interface.
-- Role previews for Platform Admin, Organization Admin, Branch Supervisor, and Employee.
-- Queue simulation with priority, waiting-time aging, no-show, service completion, and service transfer examples.
-- Public display with current ticket, next tickets, and counter states.
-- Arabic-first RTL layout and responsive desktop/mobile styling.
-
-## Design system
-
-- Navy: #14213D
-- Teal: #18A999
-- Background: #F4F6FA
-- Warning: #F4B544
-- Danger: #DC5555
-- Arabic: Cairo · English: Inter
-
-## Prototype limitations
-
-The current screens are front-end demonstrations. Sample records and actions are local demo data only. Authentication, persistent storage, real ticket issuance, enforced role permissions, multi-organization data isolation, and real-time WebSocket updates are not implemented yet.
-
-## Engineering design drafts
-
-- [Architecture and tenant boundaries](./docs/architecture.md)
-- [API contract draft](./docs/api-contract.md)
-- [Queue scheduling policy](./docs/queue-policy.md)
-- [PostgreSQL schema draft](./database/schema-draft.sql)
-- [Atomic booking function draft](./database/booking-function-draft.sql)
-- [Atomic call-next function draft](./database/call-next-function-draft.sql)
-- [Database design notes](./database/README.md)
-- [Ticket lifecycle transaction functions](./database/ticket-lifecycle-functions-draft.sql)
-- [Ticket state machine](./docs/ticket-state-machine.md)
-- [Security and release acceptance checklist](./docs/acceptance-checklist.md)
-
-These are design artifacts for review. They are not deployed backend services or applied database migrations.
-
-## Planned architecture (pending final technical approval)
-
-- Frontend: Next.js + TypeScript
-- Backend: Node.js + TypeScript
-- Database: PostgreSQL + Prisma
-- Real-time updates: WebSocket
-- C++ queue simulator for load and scheduling measurements
-
-## Security requirement
-
-Organization, branch, and role permissions must be validated on the backend. Hiding interface elements is not authorization.
+See `docs/` and `database/` for the initial design references.
