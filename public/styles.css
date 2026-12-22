@@ -42,3 +42,44 @@ body.reduce-motion *,body.reduce-motion *::before,body.reduce-motion *::after{an
 
 .page-content.page-enter{animation:pageFade .38s ease both}
 .profile{position:relative}
+
+/* Accessible, softer dark theme and customer color controls */
+:root{--accent:#18a999;--accent-strong:#118f82;--brand-secondary:#14213d}
+.palette-section{padding-top:14px;border-top:1px solid var(--line);margin-top:4px}
+.palette-heading b,.palette-heading small{display:block}.palette-heading b{font-size:12px}.palette-heading small{font-size:10px;color:var(--muted);margin-top:3px}
+.palette-presets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:12px 0}
+.palette-preset{display:flex;align-items:center;gap:6px;min-width:0;padding:7px;border:1px solid var(--line);border-radius:9px;background:transparent;color:var(--navy);font:600 9px Cairo;cursor:pointer}
+.palette-preset:hover,.palette-preset.active{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,transparent)}
+.palette-preset span{display:block;width:22px;height:22px;border-radius:7px;flex:none;background:linear-gradient(135deg,var(--swatch-a),var(--swatch-b))}
+.custom-colors{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.custom-colors label{display:flex;align-items:center;justify-content:space-between;gap:7px;font-size:10px;color:var(--muted)}
+.custom-colors input{width:36px;height:30px;padding:2px;border:1px solid var(--line);border-radius:7px;background:transparent;cursor:pointer}
+.palette-hint{font-size:9px;color:var(--muted);margin:8px 0 0}
+:root{--teal:var(--accent)}
+.nav-item.active,.help-card button,.link-btn,.eyebrow,.positive{color:var(--accent-strong)}
+.stat-icon,.queue-num,.step.active span{color:var(--accent-strong);background:color-mix(in srgb,var(--accent) 12%,white)}
+.btn.teal{background:var(--accent);border-color:var(--accent)}
+body.dark-mode{--bg:#171e2b;--white:#202a3a;--navy:#e7edf6;--muted:#aeb9c9;--line:#354154;--shadow:0 8px 28px #050a1260;color:#e7edf6;background:#171e2b}
+body.dark-mode .sidebar,body.dark-mode .topbar,body.dark-mode .main-area,body.dark-mode .panel,body.dark-mode .stat-card,body.dark-mode .settings-dialog,body.dark-mode .profile-menu{background:#202a3a;color:#e7edf6}
+body.dark-mode .profile{background:transparent;color:#e7edf6}
+body.dark-mode .brand,body.dark-mode .breadcrumbs strong,body.dark-mode .panel-head h3,body.dark-mode .page-heading h1,body.dark-mode .profile b,body.dark-mode .profile-menu button,body.dark-mode .settings-dialog h2{color:#e7edf6}
+body.dark-mode .org-switch,body.dark-mode .help-card,body.dark-mode .queue-row,body.dark-mode .profile-menu button:hover,body.dark-mode .date-chip{background:#273448;border-color:#3a485d;color:#e7edf6}
+body.dark-mode .nav-item{color:#b8c4d5}
+body.dark-mode .nav-item:hover{background:#2a384d;color:#fff}
+body.dark-mode .nav-item.active{background:color-mix(in srgb,var(--accent) 18%,#202a3a);color:#8ce2d6}
+body.dark-mode .icon-btn,body.dark-mode .btn,body.dark-mode .search,body.dark-mode .select,body.dark-mode .field input,body.dark-mode .field select,body.dark-mode .field textarea{background:#273448;color:#f0f4fa;border-color:#45536a}
+body.dark-mode input::placeholder,body.dark-mode textarea::placeholder{color:#aab6c8;opacity:1}
+body.dark-mode td,body.dark-mode th{color:#c2ccda;border-color:#354154}
+body.dark-mode .queue-info b,body.dark-mode .stat-top,body.dark-mode .stat-foot,body.dark-mode .chart-legend,body.dark-mode .page-heading p,body.dark-mode .footer{color:#b4c0d0}
+body.dark-mode .status{background:#203e3a;color:#9de2d4}
+body.dark-mode .status.wait{background:#493b24;color:#f3ce82}
+body.dark-mode .status.off{background:#482e35;color:#f0a0a8}
+body.dark-mode .settings-close{background:#303d50;color:#e7edf6}
+body.dark-mode .settings-row,body.dark-mode .palette-section{border-color:#354154}
+body.dark-mode .palette-preset{color:#e7edf6}
+body.dark-mode .palette-preset:hover,body.dark-mode .palette-preset.active{background:color-mix(in srgb,var(--accent) 18%,#202a3a)}
+body.dark-mode .settings-description,body.dark-mode .settings-row small,body.dark-mode .palette-heading small,body.dark-mode .palette-hint{color:#b4c0d0}
+body.dark-mode .profile-menu{border-color:#3a485d}
+body.dark-mode .profile-menu button{color:#e7edf6}
+body.dark-mode .profile-menu button:hover{background:#303d50;color:#fff}
+@media(max-width:480px){.settings-dialog{padding:22px 18px;max-height:90vh;overflow:auto}.palette-presets{grid-template-columns:repeat(2,minmax(0,1fr))}}
