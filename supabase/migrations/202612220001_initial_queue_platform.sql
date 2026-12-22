@@ -24,7 +24,7 @@ revoke all on private.booking_rate_limits from public, anon, authenticated;
 
 create or replace function private.consume_booking_rate_limit(p_bucket text)
 returns boolean language plpgsql security definer set search_path=public,private
-as $
+as $$
 declare
   v_count integer;
 begin
@@ -39,7 +39,7 @@ begin
           then 1 else private.booking_rate_limits.request_count+1 end
   returning request_count into v_count;
   return v_count <= 8;
-end $;
+end $$;
 revoke all on function private.consume_booking_rate_limit(text) from public,anon,authenticated;
 
 create table if not exists public.organizations (
@@ -278,7 +278,7 @@ grant execute on function public.create_queue_ticket(uuid,uuid,text,text,text) t
 -- Append-only audit trail for database-level ticket mutations.
 create or replace function private.audit_ticket_mutation()
 returns trigger language plpgsql security definer set search_path=public,private
-as $
+as $$
 declare
   v_org uuid;
   v_id uuid;
@@ -293,7 +293,7 @@ begin
                        'ticketNumber',case when tg_op='DELETE' then old.ticket_number else new.ticket_number end));
   if tg_op='DELETE' then return old; end if;
   return new;
-end $;
+end $$;
 drop trigger if exists tickets_audit_mutation on public.tickets;
 create trigger tickets_audit_mutation after insert or update or delete on public.tickets
 for each row execute function private.audit_ticket_mutation();
