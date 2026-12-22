@@ -16,9 +16,10 @@ npm run dev
 
 Open http://localhost:3000. The Next.js home route currently opens the customer booking portal. Other front-end prototype pages are available at:
 
-- Customer booking portal: `/portal.html`
-- Operations dashboard: `/index.html`
-- Login and registration UI: `/auth.html`
+- Customer booking portal: `/portal` or `/portal.html`
+- Operations dashboard: `/dashboard` or `/index.html`
+- Login and registration UI: `/login` or `/auth.html`
+- Workspace selector: `/workspace` or `/workspace.html`
 
 To check a production build locally:
 
