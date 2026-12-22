@@ -24,3 +24,8 @@ body{animation:portalFade .7s ease both}
 .float-card b{font-size:10px}
 .float-card small{font-size:9px}
 @media(max-width:620px){.float-card{right:2px;bottom:18px;max-width:calc(100% - 4px)}}
+
+
+/* Keep the booking reminder away from the ticket preview. */
+.float-card{position:relative;inset:auto;width:max-content;max-width:100%;margin-top:18px;box-shadow:0 10px 28px #14213d0d}
+@media(max-width:620px){.float-card{right:auto;bottom:auto;margin:18px auto 0;max-width:100%}}
