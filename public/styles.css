@@ -83,3 +83,45 @@ body.dark-mode .profile-menu{border-color:#3a485d}
 body.dark-mode .profile-menu button{color:#e7edf6}
 body.dark-mode .profile-menu button:hover{background:#303d50;color:#fff}
 @media(max-width:480px){.settings-dialog{padding:22px 18px;max-height:90vh;overflow:auto}.palette-presets{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Final contrast pass for dark mode: labels remain readable in every control state. */
+body.dark-mode .field label,
+body.dark-mode .settings-row b,
+body.dark-mode .palette-heading b,
+body.dark-mode .profile small,
+body.dark-mode .org-switch small,
+body.dark-mode .queue-info small,
+body.dark-mode .help-card small{color:#d0d9e6}
+body.dark-mode .field input:hover,
+body.dark-mode .field select:hover,
+body.dark-mode .field textarea:hover,
+body.dark-mode .search:hover,
+body.dark-mode .select:hover{border-color:#71829b;color:#f4f7fb}
+body.dark-mode .field input:focus,
+body.dark-mode .field select:focus,
+body.dark-mode .field textarea:focus,
+body.dark-mode .search:focus,
+body.dark-mode .select:focus{border-color:var(--accent)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 24%,transparent)!important;color:#fff}
+body.dark-mode .field input:disabled,
+body.dark-mode .field select:disabled,
+body.dark-mode .field textarea:disabled{background:#202a3a;color:#9eacc0;opacity:1}
+body.dark-mode .panel-head p,
+body.dark-mode .settings-description,
+body.dark-mode .settings-row small,
+body.dark-mode .palette-heading small,
+body.dark-mode .palette-hint,
+body.dark-mode .breadcrumbs,
+body.dark-mode .date-chip{color:#c0cada}
+body.dark-mode .help-icon,
+body.dark-mode .stat-icon,
+body.dark-mode .queue-num{background:#304052;color:#b8eee4}
+body.dark-mode .chart{background:repeating-linear-gradient(to bottom,transparent 0,transparent 43px,#344155 44px);border-color:#354154}
+body.dark-mode .bar{background:#405b67}
+body.dark-mode .bar.alt{background:var(--accent)}
+body.dark-mode .ticket-preview{background:#111a29}
+body.dark-mode .step span{background:#354154;color:#d6deea}
+body.dark-mode .settings-row input{accent-color:var(--accent)}
+body.dark-mode .palette-preset{border-color:#45536a}
+body.dark-mode .palette-preset:focus-visible,
+body.dark-mode button:focus-visible,
+body.dark-mode a:focus-visible{outline:2px solid #9deadd;outline-offset:2px}
