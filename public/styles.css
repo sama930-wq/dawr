@@ -39,3 +39,6 @@ body.dark-mode .icon-btn,body.dark-mode .btn,body.dark-mode .search,body.dark-mo
 body.dark-mode .footer{border-color:#2b3850}
 body.reduce-motion *,body.reduce-motion *::before,body.reduce-motion *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
+
+.page-content.page-enter{animation:pageFade .38s ease both}
+.profile{position:relative}
