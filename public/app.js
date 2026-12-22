@@ -44,3 +44,41 @@ profileMenu.addEventListener("click",e=>{const action=e.target.closest("[data-pr
 $("#settingsClose").addEventListener("click",closeSettings);$("#settingsDone").addEventListener("click",()=>{document.body.classList.toggle("dark-mode",$("#darkModeToggle").checked);document.body.classList.toggle("reduce-motion",!$("#motionToggle").checked);closeSettings();toast(t("تم حفظ تفضيلات العرض","Preferences saved"))});
 settingsBackdrop.addEventListener("click",e=>{if(e.target===settingsBackdrop)closeSettings()});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeProfileMenu();closeSettings()}});
+
+/* Theme controls: local preview only until tenant preferences are stored server-side. */
+const themePresets={
+ ocean:["#168f83","#14213d"],lavender:["#8976c8","#343052"],
+ sunset:["#e17c62","#67405e"],forest:["#6c9879","#294b43"],berry:["#c45b83","#633b68"]
+};
+function applyThemeColors(primary,secondary,persist=true){
+ if(!/^#[0-9a-f]{6}$/i.test(primary)||!/^#[0-9a-f]{6}$/i.test(secondary))return;
+ const root=document.documentElement;
+ root.style.setProperty("--accent",primary);
+ root.style.setProperty("--accent-strong",primary);
+ root.style.setProperty("--brand-secondary",secondary);
+ const primaryInput=$("#primaryColor"),secondaryInput=$("#secondaryColor");
+ if(primaryInput)primaryInput.value=primary;
+ if(secondaryInput)secondaryInput.value=secondary;
+ document.querySelectorAll("[data-palette]").forEach(button=>{
+  const pair=themePresets[button.dataset.palette];
+  button.classList.toggle("active",!!pair&&pair[0].toLowerCase()===primary.toLowerCase()&&pair[1].toLowerCase()===secondary.toLowerCase());
+ });
+ if(persist){
+  try{localStorage.setItem("dawr-theme-colors",JSON.stringify({primary,secondary}))}
+  catch{toast(t("تعذر حفظ الألوان على هذا الجهاز","Could not save colors on this device"))}
+ }
+}
+document.querySelectorAll("[data-palette]").forEach(button=>button.addEventListener("click",()=>{
+ const colors=themePresets[button.dataset.palette];if(colors)applyThemeColors(...colors);
+}));
+$("#primaryColor").addEventListener("input",()=>applyThemeColors($("#primaryColor").value,$("#secondaryColor").value));
+$("#secondaryColor").addEventListener("input",()=>applyThemeColors($("#primaryColor").value,$("#secondaryColor").value));
+try{
+ const saved=JSON.parse(localStorage.getItem("dawr-theme-colors")||"null");
+ if(saved)applyThemeColors(saved.primary,saved.secondary,false);
+ const preferences=JSON.parse(localStorage.getItem("dawr-display-preferences")||"null");
+ if(preferences){
+  document.body.classList.toggle("dark-mode",!!preferences.dark);
+  document.body.classList.toggle("reduce-motion",!!preferences.reduceMotion);
+ }
+}catch{}
