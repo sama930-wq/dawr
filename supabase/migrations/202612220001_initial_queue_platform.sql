@@ -122,7 +122,7 @@ create table if not exists public.tickets (
   completed_at timestamptz,
   updated_at timestamptz not null default now(),
   unique(organization_id,branch_id,service_id,service_date,sequence_value),
-  unique(organization_id,customer_id,idempotency_key),
+  unique(organization_id,idempotency_key),
   unique(organization_id,id),
   foreign key(organization_id,branch_id) references public.branches(organization_id,id),
   foreign key(organization_id,service_id) references public.services(organization_id,id)
@@ -224,8 +224,8 @@ begin
   if not found or not exists(select 1 from public.branch_services bs where bs.branch_id=p_branch_id and bs.service_id=p_service_id and bs.is_active) then raise exception 'service unavailable'; end if;
   select * into v_org from public.organizations where id=v_branch.organization_id and is_active;
   if not found then raise exception 'organization unavailable'; end if;
-  if auth.uid() is not null and exists(select 1 from public.tickets where organization_id=v_org.id and customer_id=auth.uid() and idempotency_key=p_idempotency_key) then
-    select * into v_ticket from public.tickets where organization_id=v_org.id and customer_id=auth.uid() and idempotency_key=p_idempotency_key;
+  if exists(select 1 from public.tickets where organization_id=v_org.id and idempotency_key=p_idempotency_key) then
+    select * into v_ticket from public.tickets where organization_id=v_org.id and idempotency_key=p_idempotency_key;
     return jsonb_build_object('id',v_ticket.id,'ticketNumber',v_ticket.ticket_number,'publicToken',v_ticket.public_token,'status',v_ticket.status,'createdAt',v_ticket.created_at);
   end if;
   v_date:=(now() at time zone v_org.timezone)::date;
@@ -245,7 +245,35 @@ begin
 end $$;
 
 grant execute on function public.create_queue_ticket(uuid,uuid,text,text) to anon,authenticated;
-alter publication supabase_realtime add table public.tickets;
-alter publication supabase_realtime add table public.counters;
+-- Append-only audit trail for database-level ticket mutations.
+create or replace function private.audit_ticket_mutation()
+returns trigger language plpgsql security definer set search_path=public,private
+as $
+declare
+  v_org uuid;
+  v_id uuid;
+  v_actor uuid;
+begin
+  v_org := coalesce(new.organization_id, old.organization_id);
+  v_id := coalesce(new.id, old.id);
+  v_actor := auth.uid();
+  insert into public.audit_logs(organization_id,actor_id,action,resource_type,resource_id,metadata)
+  values(v_org,v_actor,lower(tg_op),'ticket',v_id,
+    jsonb_build_object('status',case when tg_op='DELETE' then old.status else new.status end,
+                       'ticketNumber',case when tg_op='DELETE' then old.ticket_number else new.ticket_number end));
+  if tg_op='DELETE' then return old; end if;
+  return new;
+end $;
+drop trigger if exists tickets_audit_mutation on public.tickets;
+create trigger tickets_audit_mutation after insert or update or delete on public.tickets
+for each row execute function private.audit_ticket_mutation();
+
+-- Realtime is optional until the project publication is initialized.
+do $ begin
+  alter publication supabase_realtime add table public.tickets;
+exception when duplicate_object then null; when undefined_object then null; end $;
+do $ begin
+  alter publication supabase_realtime add table public.counters;
+exception when duplicate_object then null; when undefined_object then null; end $;
 
 commit;
