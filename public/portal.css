@@ -12,3 +12,15 @@ body{animation:portalFade .7s ease both}
 .float-card{display:flex;flex-direction:row;align-items:center;justify-content:flex-start;width:max-content;max-width:calc(100% - 12px);white-space:nowrap;direction:rtl}
 .float-card>span{flex:0 0 27px}
 .float-card>div{text-align:right}
+
+/* Preview card spacing fixes */
+.ticket-customer{display:flex;flex-direction:column;align-items:flex-start;gap:5px;padding:0 0 14px;min-width:0}
+.ticket-customer small{display:block;font-size:9px;line-height:1.5;color:#8993a6}
+.ticket-customer b{display:block;max-width:100%;font-size:12px;line-height:1.7;white-space:normal;overflow-wrap:anywhere}
+.float-card{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start;gap:10px;padding:12px 15px;white-space:normal;direction:rtl}
+.float-card>span{display:grid;place-items:center;flex:0 0 27px;width:27px;height:27px}
+.float-card>div{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:0}
+.float-card b,.float-card small{display:block;line-height:1.5;white-space:normal}
+.float-card b{font-size:10px}
+.float-card small{font-size:9px}
+@media(max-width:620px){.float-card{right:2px;bottom:18px;max-width:calc(100% - 4px)}}
