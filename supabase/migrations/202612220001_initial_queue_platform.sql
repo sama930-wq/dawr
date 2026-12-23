@@ -196,7 +196,7 @@ returns boolean language sql stable security definer set search_path=public,auth
 as $$ select exists(select 1 from public.organization_members m where m.organization_id=target_org and m.user_id=auth.uid() and m.is_active) $$;
 create or replace function private.has_org_role(target_org uuid, allowed public.dawr_role[])
 returns boolean language sql stable security definer set search_path=public,auth
-as $ select exists(select 1 from public.organization_members m where m.organization_id=target_org and m.user_id=auth.uid() and m.is_active and m.role=any(allowed)) $;
+as $$ select exists(select 1 from public.organization_members m where m.organization_id=target_org and m.user_id=auth.uid() and m.is_active and m.role=any(allowed)) $$;
 
 -- RLS policies call these narrowly scoped helpers as the authenticated user.
 revoke all on function private.is_org_member(uuid) from public,anon;
