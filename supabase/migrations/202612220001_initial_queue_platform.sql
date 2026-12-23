@@ -376,7 +376,7 @@ begin
       jsonb_build_object('status',new.status,'ticketNumber',new.ticket_number));
     return new;
   end if;
-end $;
+end $$;
 drop trigger if exists tickets_audit_mutation on public.tickets;
 create trigger tickets_audit_mutation after insert or update or delete on public.tickets
 for each row execute function private.audit_ticket_mutation();
