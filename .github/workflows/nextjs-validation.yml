@@ -1,4 +1,4 @@
-name: Next.js validation
+name: Dawr validation
 
 on:
   push:
@@ -20,5 +20,11 @@ jobs:
         run: npm install
       - name: Lint
         run: npm run lint
-      - name: Build
+      - name: Build Next.js
         run: npm run build
+      - name: Build C++ simulator
+        run: |
+          cmake -S cpp -B cpp/build -DCMAKE_BUILD_TYPE=Release
+          cmake --build cpp/build --parallel
+      - name: Test C++ simulator
+        run: ctest --test-dir cpp/build --output-on-failure
