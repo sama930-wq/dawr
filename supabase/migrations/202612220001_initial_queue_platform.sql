@@ -302,7 +302,7 @@ declare
 begin
   if p_channel not in ('web','qr','kiosk','staff') then raise exception 'invalid booking channel'; end if;
   if p_client_fingerprint is null or length(p_client_fingerprint)>128 then raise exception 'invalid client fingerprint'; end if;
-  if not private.consume_booking_rate_limit(encode(digest(p_client_fingerprint,'sha256'),'hex')) then raise exception 'booking rate limit exceeded' using errcode='P0001'; end if;
+  if not private.consume_booking_rate_limit(md5(p_client_fingerprint)) then raise exception 'booking rate limit exceeded' using errcode='P0001'; end if;
   if p_idempotency_key is null or length(p_idempotency_key)<12 or length(p_idempotency_key)>120 then raise exception 'valid idempotency key required'; end if;
   select * into v_branch from public.branches where id=p_branch_id and is_active;
   if not found then raise exception 'branch unavailable'; end if;
@@ -314,6 +314,11 @@ begin
   perform pg_advisory_xact_lock(hashtextextended(v_org.id::text || ':' || p_idempotency_key, 0));
   if exists(select 1 from public.tickets where organization_id=v_org.id and idempotency_key=p_idempotency_key) then
     select * into v_ticket from public.tickets where organization_id=v_org.id and idempotency_key=p_idempotency_key;
+    if v_ticket.branch_id <> p_branch_id
+       or v_ticket.service_id <> p_service_id
+       or v_ticket.booking_channel <> p_channel then
+      raise exception 'idempotency key already used for a different booking' using errcode='23505';
+    end if;
     return jsonb_build_object('id',v_ticket.id,'ticketNumber',v_ticket.ticket_number,'publicToken',v_ticket.public_token,'status',v_ticket.status,'createdAt',v_ticket.created_at);
   end if;
   v_date:=(now() at time zone v_org.timezone)::date;
