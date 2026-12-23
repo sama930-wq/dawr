@@ -38,7 +38,9 @@ begin
           when private.booking_rate_limits.window_started_at <= date_trunc('minute',now()) - interval '1 minute'
           then 1 else private.booking_rate_limits.request_count+1 end
   returning request_count into v_count;
-  return v_count <= 8;
+  -- Allow the required 300-person/minute burst plus a 20% shared-network buffer.
+  -- The key is a hashed client IP, so campus/NAT users share this bucket.
+  return v_count <= 360;
 end $$;
 revoke all on function private.consume_booking_rate_limit(text) from public,anon,authenticated;
 
