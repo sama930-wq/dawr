@@ -23,7 +23,7 @@ create table if not exists private.booking_rate_limits (
 revoke all on private.booking_rate_limits from public, anon, authenticated;
 
 create or replace function private.consume_booking_rate_limit(p_bucket text)
-returns boolean language plpgsql security definer set search_path=public,private
+returns boolean language plpgsql security definer set search_path = ''
 as $$
 declare
   v_count integer;
@@ -177,7 +177,8 @@ create table if not exists public.ticket_sequences (
   last_value bigint not null default 0 check(last_value>=0),
   primary key(organization_id,branch_id,service_id,service_date),
   foreign key(organization_id,branch_id) references public.branches(organization_id,id),
-  foreign key(organization_id,service_id) references public.services(organization_id,id)
+  foreign key(organization_id,service_id) references public.services(organization_id,id),
+  foreign key(organization_id,called_counter_id) references public.counters(organization_id,id)
 );
 create table if not exists public.tickets (
   id uuid primary key default gen_random_uuid(),
@@ -190,10 +191,10 @@ create table if not exists public.tickets (
   service_date date not null,
   status public.ticket_status not null default 'waiting',
   priority smallint not null default 0 check(priority between 0 and 5),
-  booking_channel text not null check(booking_channel in ('web','qr','kiosk','staff')),
+  booking_channel text not null check(booking_channel in ('web','qr','kiosk')),
   idempotency_key text not null,
   public_token uuid not null default gen_random_uuid() unique,
-  called_counter_id uuid references public.counters(id),
+  called_counter_id uuid,
   created_at timestamptz not null default now(),
   called_at timestamptz,
   serving_at timestamptz,
@@ -243,10 +244,10 @@ create table if not exists public.outbox_events (
 create index if not exists outbox_unpublished_idx on public.outbox_events(id) where published_at is null;
 
 create or replace function private.is_org_member(target_org uuid)
-returns boolean language sql stable security definer set search_path=public,auth
+returns boolean language sql stable security definer set search_path = ''
 as $$ select exists(select 1 from public.organization_members m where m.organization_id=target_org and m.user_id=auth.uid() and m.is_active) $$;
 create or replace function private.has_org_role(target_org uuid, allowed public.dawr_role[])
-returns boolean language sql stable security definer set search_path=public,auth
+returns boolean language sql stable security definer set search_path = ''
 as $$ select exists(select 1 from public.organization_members m where m.organization_id=target_org and m.user_id=auth.uid() and m.is_active and m.role=any(allowed)) $$;
 
 -- RLS policies call these narrowly scoped helpers as the authenticated user.
@@ -292,7 +293,7 @@ create or replace function public.create_queue_ticket(
   p_idempotency_key text default null,
   p_client_fingerprint text default 'unknown'
 ) returns jsonb
-language plpgsql security definer set search_path=public,private,auth
+language plpgsql security definer set search_path = ''
 as $$
 declare
   v_branch public.branches%rowtype;
@@ -344,7 +345,7 @@ revoke all on function public.create_queue_ticket(uuid,uuid,text,text,text) from
 grant execute on function public.create_queue_ticket(uuid,uuid,text,text,text) to service_role;
 -- Append-only audit trail for database-level ticket mutations.
 create or replace function private.audit_ticket_mutation()
-returns trigger language plpgsql security definer set search_path=public,private
+returns trigger language plpgsql security definer set search_path = ''
 as $$
 declare
   v_org uuid;
