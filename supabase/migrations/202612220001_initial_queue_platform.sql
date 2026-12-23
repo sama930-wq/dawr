@@ -32,10 +32,10 @@ begin
   values(p_bucket,date_trunc('minute',now()),1)
   on conflict(bucket_key) do update
     set window_started_at=case
-          when private.booking_rate_limits.window_started_at < date_trunc('minute',now()) - interval '1 minute'
+          when private.booking_rate_limits.window_started_at <= date_trunc('minute',now()) - interval '1 minute'
           then date_trunc('minute',now()) else private.booking_rate_limits.window_started_at end,
         request_count=case
-          when private.booking_rate_limits.window_started_at < date_trunc('minute',now()) - interval '1 minute'
+          when private.booking_rate_limits.window_started_at <= date_trunc('minute',now()) - interval '1 minute'
           then 1 else private.booking_rate_limits.request_count+1 end
   returning request_count into v_count;
   return v_count <= 8;
