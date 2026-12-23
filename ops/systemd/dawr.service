@@ -1,0 +1,24 @@
+[Unit]
+Description=Dawr Queue Platform
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=dawr
+Group=dawr
+WorkingDirectory=/opt/dawr
+Environment=NODE_ENV=production
+EnvironmentFile=/etc/dawr/dawr.env
+ExecStart=/usr/bin/npm start
+Restart=always
+RestartSec=5
+TimeoutStopSec=30
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=true
+ReadWritePaths=/var/log/dawr
+
+[Install]
+WantedBy=multi-user.target
