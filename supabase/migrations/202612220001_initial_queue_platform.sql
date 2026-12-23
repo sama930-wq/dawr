@@ -158,6 +158,7 @@ create table if not exists public.counters (
   process_id text,
   created_at timestamptz not null default now(),
   unique(organization_id,id),
+  unique(organization_id,branch_id,id),
   unique(branch_id,code),
   foreign key(organization_id,branch_id) references public.branches(organization_id,id) on delete cascade
 );
@@ -177,8 +178,7 @@ create table if not exists public.ticket_sequences (
   last_value bigint not null default 0 check(last_value>=0),
   primary key(organization_id,branch_id,service_id,service_date),
   foreign key(organization_id,branch_id) references public.branches(organization_id,id),
-  foreign key(organization_id,service_id) references public.services(organization_id,id),
-  foreign key(organization_id,called_counter_id) references public.counters(organization_id,id)
+  foreign key(organization_id,service_id) references public.services(organization_id,id)
 );
 create table if not exists public.tickets (
   id uuid primary key default gen_random_uuid(),
@@ -204,7 +204,8 @@ create table if not exists public.tickets (
   unique(organization_id,idempotency_key),
   unique(organization_id,id),
   foreign key(organization_id,branch_id) references public.branches(organization_id,id),
-  foreign key(organization_id,service_id) references public.services(organization_id,id)
+  foreign key(organization_id,service_id) references public.services(organization_id,id),
+  foreign key(organization_id,branch_id,called_counter_id) references public.counters(organization_id,branch_id,id)
 );
 create index if not exists tickets_waiting_queue_idx
   on public.tickets(organization_id,branch_id,service_id,priority desc,created_at,id)
@@ -303,7 +304,7 @@ declare
   v_seq bigint;
   v_ticket public.tickets%rowtype;
 begin
-  if p_channel not in ('web','qr','kiosk','staff') then raise exception 'invalid booking channel'; end if;
+  if p_channel not in ('web','qr','kiosk') then raise exception 'invalid booking channel'; end if;
   if p_client_fingerprint is null or length(p_client_fingerprint)>128 then raise exception 'invalid client fingerprint'; end if;
   if not private.consume_booking_rate_limit(md5(p_client_fingerprint)) then raise exception 'booking rate limit exceeded' using errcode='P0001'; end if;
   if p_idempotency_key is null or length(p_idempotency_key)<12 or length(p_idempotency_key)>120 then raise exception 'valid idempotency key required'; end if;
@@ -331,7 +332,7 @@ begin
   do update set last_value=public.ticket_sequences.last_value+1
   returning last_value into v_seq;
   insert into public.tickets(organization_id,branch_id,service_id,customer_id,ticket_number,sequence_value,service_date,booking_channel,idempotency_key)
-  values(v_org.id,p_branch_id,p_service_id,auth.uid(),v_service.code||'-'||lpad(v_seq::text,4,'0'),v_seq,v_date,p_channel,p_idempotency_key)
+  values(v_org.id,p_branch_id,p_service_id,auth.uid(),v_service.code||'-'||case when v_seq < 10000 then lpad(v_seq::text,4,'0') else v_seq::text end,v_seq,v_date,p_channel,p_idempotency_key)
   returning * into v_ticket;
   insert into public.ticket_events(organization_id,ticket_id,actor_id,event_type,to_status,metadata)
   values(v_org.id,v_ticket.id,auth.uid(),'ticket.created','waiting',jsonb_build_object('channel',p_channel));
@@ -352,16 +353,30 @@ declare
   v_id uuid;
   v_actor uuid;
 begin
-  v_org := coalesce(new.organization_id, old.organization_id);
-  v_id := coalesce(new.id, old.id);
   v_actor := auth.uid();
-  insert into public.audit_logs(organization_id,actor_id,action,resource_type,resource_id,metadata)
-  values(v_org,v_actor,lower(tg_op),'ticket',v_id,
-    jsonb_build_object('status',case when tg_op='DELETE' then old.status else new.status end,
-                       'ticketNumber',case when tg_op='DELETE' then old.ticket_number else new.ticket_number end));
-  if tg_op='DELETE' then return old; end if;
-  return new;
-end $$;
+  if tg_op = 'DELETE' then
+    v_org := old.organization_id;
+    v_id := old.id;
+    insert into public.audit_logs(organization_id,actor_id,action,resource_type,resource_id,metadata)
+    values(v_org,v_actor,'delete','ticket',v_id,
+      jsonb_build_object('status',old.status,'ticketNumber',old.ticket_number));
+    return old;
+  elsif tg_op = 'INSERT' then
+    v_org := new.organization_id;
+    v_id := new.id;
+    insert into public.audit_logs(organization_id,actor_id,action,resource_type,resource_id,metadata)
+    values(v_org,v_actor,'insert','ticket',v_id,
+      jsonb_build_object('status',new.status,'ticketNumber',new.ticket_number));
+    return new;
+  else
+    v_org := new.organization_id;
+    v_id := new.id;
+    insert into public.audit_logs(organization_id,actor_id,action,resource_type,resource_id,metadata)
+    values(v_org,v_actor,'update','ticket',v_id,
+      jsonb_build_object('status',new.status,'ticketNumber',new.ticket_number));
+    return new;
+  end if;
+end $;
 drop trigger if exists tickets_audit_mutation on public.tickets;
 create trigger tickets_audit_mutation after insert or update or delete on public.tickets
 for each row execute function private.audit_ticket_mutation();
